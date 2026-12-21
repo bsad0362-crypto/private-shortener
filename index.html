@@ -4,196 +4,214 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Short Links</title>
+<title>LINK AI | Smart Link Manager</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f5f9;color:#202938;font-family:Arial,sans-serif}
-main{max-width:520px;margin:auto;padding:18px}
-h2{margin:8px 0 18px;font-size:23px}
-.panel{background:white;padding:16px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 12px #0000000b}
-input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #d9deea;border-radius:9px;font-size:15px}
-button{background:#2463eb;color:white;border:0;font-weight:bold;cursor:pointer}
-button.secondary{background:#e9eef9;color:#23334d}
-button.danger{background:#d93636}
-.types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.types button{font-size:13px;padding:12px 5px;background:#eef2fb;color:#26354e;border:1px solid #dce3f2}
-.types button.active{background:#2463eb;color:white}
-.small{font-size:12px;color:#667085;line-height:1.5}
-.link{border:1px solid #e4e7ec;padding:12px;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
-.link strong{display:block;margin-bottom:7px}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.actions button{font-size:12px;padding:10px 3px}
+body{margin:0;background:#f4f6fc;color:#172554;font-family:Arial,sans-serif;padding-bottom:78px}
+header{height:86px;background:linear-gradient(110deg,#0755c9,#073c99);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 17px}
+header button{background:none;border:0;color:white;font-size:25px}
+.logo{text-align:center;font-size:27px;font-weight:900;letter-spacing:1px}
+.logo small{display:block;font-size:12px;font-weight:400;letter-spacing:0;margin-top:3px}
+main{max-width:620px;margin:auto;padding:13px}
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:13px 0 17px}
+.type{height:91px;background:#fff;border:1px solid #e1e7f5;border-radius:13px;color:#18366f;box-shadow:0 3px 10px #10285a0b;padding:9px 2px;cursor:pointer}
+.type .ico{font-size:25px;height:34px}
+.type b{display:block;font-size:11px;line-height:1.35}
+.type.active{background:#eaf3ff;border:2px solid #1674ed;color:#0754c4}
+.panel{background:#fff;border:1px solid #e3e8f3;border-radius:15px;padding:16px;margin-bottom:15px;box-shadow:0 3px 12px #142a6809}
+h2{font-size:18px;margin:0 0 15px;color:#142d66}
+input{width:100%;height:49px;border:1px solid #d9e1ef;border-radius:9px;padding:0 12px;font-size:14px;margin-bottom:11px;outline-color:#1269e8}
+.create{width:100%;height:49px;background:#0864df;color:white;border:0;border-radius:9px;font-size:15px;font-weight:bold}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sectionhead h2{margin:0}
+.view{border:0;background:#eaf2ff;color:#075ac7;padding:9px 11px;border-radius:20px;font-size:12px;font-weight:bold}
+.link{border-bottom:1px solid #e9edf5;padding:13px 0}
+.link:last-child{border:0}
+.linktop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.linkurl{font-size:13px;font-weight:bold;overflow-wrap:anywhere;color:#164da1}
+.typebadge{font-size:10px;background:#e9f2ff;color:#0757bd;border-radius:20px;padding:5px 8px;white-space:nowrap}
+.dest{font-size:11px;color:#77839b;overflow-wrap:anywhere;margin:7px 0}
+.info{font-size:11px;color:#8791a4;margin-bottom:9px}
+.actions{display:flex;gap:7px}
+.actions button{border:0;border-radius:7px;padding:8px 13px;background:#e9f1ff;color:#1456a8;font-size:12px;font-weight:bold}
+.actions .del{background:#fff0f0;color:#d52b39}
+.empty{font-size:13px;color:#7b8498;padding:15px 0}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:68px;background:white;border-top:1px solid #e6eaf2;display:grid;grid-template-columns:repeat(4,1fr);z-index:9}
+.bottom button{border:0;background:white;color:#78849a;font-size:11px}
+.bottom button span{display:block;font-size:21px;margin-bottom:3px}
+.bottom button.active{color:#0865df;font-weight:bold}
 .hidden{display:none}
-#message{font-size:13px;margin:8px 0;color:#2459c5}
+.note{font-size:11px;color:#77839a;line-height:1.5}
+.stat{background:#edf4ff;border-radius:10px;padding:15px;margin:9px 0;font-size:13px}
+.stat strong{display:block;font-size:24px;margin-top:7px;color:#075ac7}
+#message{font-size:12px;color:#075ac7;margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:360px){.type b{font-size:9px}.type{height:85px}.logo{font-size:23px}}
 </style>
 </head>
 <body>
+
+<header>
+<button aria-label="Menu">☰</button>
+<div class="logo">🔗 LINK AI<small>Smart Link Manager</small></div>
+<button aria-label="Profile">●</button>
+</header>
+
 <main>
-  <h2>My Short Links</h2>
+<section id="dashboard">
+<div class="types">
+<button class="type active" data-type="simple" onclick="choose(this)"><div class="ico">🔗</div><b>Simple<br>Link</b></button>
+<button class="type" data-type="google" onclick="choose(this)"><div class="ico">🌐</div><b>Google<br>Translate</b></button>
+<button class="type" data-type="microsoft" onclick="choose(this)"><div class="ico">▣</div><b>Microsoft<br>Translator</b></button>
+<button class="type" data-type="yandex" onclick="choose(this)"><div class="ico">🔴</div><b>Yandex<br>Translate</b></button>
+</div>
 
-  <section class="panel">
-    <strong>Connection Settings</strong>
-    <input id="api" placeholder="Worker URL, e.g. https://your-worker.workers.dev">
-    <input id="token" type="password" placeholder="Your ADMIN_TOKEN">
-    <button class="secondary" onclick="saveSettings()">Save Settings</button>
-    <p class="small">Enter your deployed Worker URL and the secret ADMIN_TOKEN configured in Cloudflare.</p>
-  </section>
+<div class="panel">
+<h2>✦ Create New Short Link</h2>
+<input id="destination" type="url" placeholder="Paste your long URL here">
+<input id="alias" placeholder="Custom Alias (optional)">
+<button class="create" onclick="createLink()">＋ Create Short Link</button>
+<div id="message"></div>
+</div>
 
-  <section class="panel">
-    <h3>Create New Short Link</h3>
-    <div class="types">
-      <button class="active" data-type="simple" onclick="chooseType(this)">Simple Link</button>
-      <button data-type="google" onclick="chooseType(this)">Google Translate</button>
-      <button data-type="microsoft" onclick="chooseType(this)">Microsoft Translator</button>
-      <button data-type="yandex" onclick="chooseType(this)">Yandex Translator</button>
-    </div>
-    <input id="destination" type="url" placeholder="Paste original destination URL">
-    <input id="alias" placeholder="Custom Alias (optional)">
-    <button onclick="createLink()">Create Short Link</button>
-    <div id="message"></div>
-    <p class="small">Translator selections are currently saved as link types. The Worker presently redirects to the original destination; translation URL generation is not yet implemented.</p>
-  </section>
+<div class="panel">
+<div class="sectionhead">
+<h2>🔗 Your Links</h2>
+<button class="view" onclick="loadLinks()">View All ›</button>
+</div>
+<div id="links"><div class="empty">Connect your Worker in Settings to view links.</div></div>
+</div>
+</section>
 
-  <section class="panel">
-    <h3>Your Links</h3>
-    <button class="secondary" onclick="loadLinks()">Refresh Links</button>
-    <div id="links">Connect your Worker to view links.</div>
-  </section>
+<section id="analytics" class="hidden">
+<div class="panel">
+<h2>📊 Analytics</h2>
+<div class="stat">Total Short Links<strong id="totalLinks">0</strong></div>
+<div class="stat">Total Clicks<strong id="totalClicks">0</strong></div>
+</div>
+</section>
+
+<section id="security" class="hidden">
+<div class="panel">
+<h2>🛡 Security</h2>
+<p>Cloudflare Worker API protection</p>
+<p class="note">Your ADMIN_TOKEN must remain private. This page is not a full login system.</p>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<div class="panel">
+<h2>⚙ Settings</h2>
+<label>Worker URL</label>
+<input id="api" placeholder="https://your-worker.workers.dev">
+<label>Admin Token</label>
+<input id="token" type="password" placeholder="Enter Admin Token">
+<button class="create" onclick="saveSettings()">Save Settings</button>
+<p class="note">Never publish your Admin Token in GitHub.</p>
+</div>
+</section>
 </main>
 
+<nav class="bottom">
+<button class="active" onclick="page('dashboard',this)"><span>⌂</span>Dashboard</button>
+<button onclick="page('analytics',this)"><span>▥</span>Analytics</button>
+<button onclick="page('security',this)"><span>♢</span>Security</button>
+<button onclick="page('settings',this)"><span>⚙</span>Settings</button>
+</nav>
+
 <script>
-let selectedType = "simple";
-let apiBase = localStorage.getItem("short_api") || "";
-let adminToken = "";
+let selectedType="simple";
+let apiBase=localStorage.getItem("short_api")||"";
+let adminToken=sessionStorage.getItem("short_token")||"";
+document.getElementById("api").value=apiBase;
 
-document.getElementById("api").value = apiBase;
-
+function choose(btn){
+ selectedType=btn.dataset.type;
+ document.querySelectorAll(".type").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+}
+function page(id,btn){
+ document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll(".bottom button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ if(id==="analytics")loadStats();
+}
 function saveSettings(){
-  apiBase = document.getElementById("api").value.trim().replace(/\/+$/,"");
-  adminToken = document.getElementById("token").value.trim();
-  localStorage.setItem("short_api",apiBase);
-  showMessage("Settings saved in this browser.");
-  loadLinks();
+ apiBase=document.getElementById("api").value.trim().replace(/\/+$/,"");
+ adminToken=document.getElementById("token").value.trim();
+ if(!apiBase||!adminToken){alert("Enter Worker URL and Admin Token.");return}
+ localStorage.setItem("short_api",apiBase);
+ sessionStorage.setItem("short_token",adminToken);
+ document.getElementById("token").value="";
+ alert("Settings saved.");
+ loadLinks();
 }
-
-function chooseType(button){
-  selectedType = button.dataset.type;
-  document.querySelectorAll(".types button").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
+async function callApi(path,options={}){
+ if(!apiBase||!adminToken)throw Error("Open Settings and enter Worker URL and Admin Token.");
+ const res=await fetch(apiBase+path,{
+  ...options,
+  headers:{"Content-Type":"application/json","Authorization":"Bearer "+adminToken,...(options.headers||{})}
+ });
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error||"Request failed");
+ return data;
 }
-
-function showMessage(text){
-  document.getElementById("message").textContent = text;
-}
-
-async function apiRequest(path, options={}){
-  if(!apiBase || !adminToken) throw new Error("Enter Worker URL and ADMIN_TOKEN first.");
-  const response = await fetch(apiBase + path,{
-    ...options,
-    headers:{
-      "Content-Type":"application/json",
-      "Authorization":"Bearer "+adminToken,
-      ...(options.headers || {})
-    }
-  });
-  const data = await response.json();
-  if(!response.ok) throw new Error(data.error || "Request failed");
-  return data;
-}
-
 async function createLink(){
-  try{
-    const destination = document.getElementById("destination").value.trim();
-    const alias = document.getElementById("alias").value.trim();
-    const data = await apiRequest("/api/links",{
-      method:"POST",
-      body:JSON.stringify({
-        destination,
-        alias,
-        link_type:selectedType
-      })
-    });
-    showMessage("Created: "+apiBase+"/"+data.code);
-    document.getElementById("destination").value="";
-    document.getElementById("alias").value="";
-    await loadLinks();
-  }catch(error){showMessage(error.message);}
+ const msg=document.getElementById("message");
+ try{
+  const destination=document.getElementById("destination").value.trim();
+  const alias=document.getElementById("alias").value.trim();
+  const data=await callApi("/api/links",{
+   method:"POST",body:JSON.stringify({destination,alias,link_type:selectedType})
+  });
+  msg.textContent="Created: "+apiBase+"/"+data.code;
+  document.getElementById("destination").value="";
+  document.getElementById("alias").value="";
+  loadLinks();
+ }catch(e){msg.textContent=e.message}
 }
-
 async function loadLinks(){
-  const container = document.getElementById("links");
-  try{
-    const items = await apiRequest("/api/links");
-    container.innerHTML="";
-    if(!items.length){
-      container.textContent="No links created yet.";
-      return;
-    }
-    items.forEach(item=>{
-      const card=document.createElement("div");
-      card.className="link";
-
-      const title=document.createElement("strong");
-      title.textContent=apiBase+"/"+item.code;
-
-      const dest=document.createElement("div");
-      dest.className="small";
-      dest.textContent=item.destination;
-
-      const info=document.createElement("p");
-      info.className="small";
-      info.textContent="Type: "+item.link_type+" | Clicks: "+item.clicks;
-
-      const actions=document.createElement("div");
-      actions.className="actions";
-
-      const copy=document.createElement("button");
-      copy.textContent="Copy";
-      copy.onclick=()=>navigator.clipboard.writeText(apiBase+"/"+item.code)
-        .then(()=>alert("Copied!"))
-        .catch(()=>alert("Copy failed."));
-
-      const edit=document.createElement("button");
-      edit.className="secondary";
-      edit.textContent="Edit";
-      edit.onclick=()=>editLink(item.code,item.destination);
-
-      const del=document.createElement("button");
-      del.className="danger";
-      del.textContent="Delete";
-      del.onclick=()=>deleteLink(item.code);
-
-      actions.append(copy,edit,del);
-      card.append(title,dest,info,actions);
-      container.append(card);
-    });
-  }catch(error){
-    container.textContent=error.message;
-  }
+ const area=document.getElementById("links");
+ try{
+  const items=await callApi("/api/links");
+  area.replaceChildren();
+  if(!items.length){area.textContent="No links created yet.";return}
+  items.forEach(item=>{
+   const box=document.createElement("div");box.className="link";
+   const top=document.createElement("div");top.className="linktop";
+   const url=document.createElement("div");url.className="linkurl";url.textContent=apiBase+"/"+item.code;
+   const tag=document.createElement("span");tag.className="typebadge";tag.textContent=item.link_type;
+   top.append(url,tag);
+   const dest=document.createElement("div");dest.className="dest";dest.textContent=item.destination;
+   const info=document.createElement("div");info.className="info";info.textContent="Clicks: "+item.clicks;
+   const actions=document.createElement("div");actions.className="actions";
+   const copy=document.createElement("button");copy.textContent="Copy";
+   copy.onclick=()=>navigator.clipboard.writeText(apiBase+"/"+item.code).then(()=>alert("Copied!")).catch(()=>alert("Copy failed"));
+   const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>editLink(item.code,item.destination);
+   const del=document.createElement("button");del.textContent="Delete";del.className="del";del.onclick=()=>deleteLink(item.code);
+   actions.append(copy,edit,del);box.append(top,dest,info,actions);area.append(box);
+  });
+ }catch(e){area.textContent=e.message}
 }
-
-async function editLink(code,oldDestination){
-  const newDestination=prompt("Enter the new full destination URL:",oldDestination);
-  if(newDestination===null)return;
-  try{
-    await apiRequest("/api/links/"+encodeURIComponent(code),{
-      method:"PATCH",
-      body:JSON.stringify({destination:newDestination.trim()})
-    });
-    alert("Destination updated.");
-    await loadLinks();
-  }catch(error){alert(error.message);}
+async function editLink(code,old){
+ const value=prompt("Enter new destination URL:",old);
+ if(value===null)return;
+ try{await callApi("/api/links/"+encodeURIComponent(code),{method:"PATCH",body:JSON.stringify({destination:value.trim()})});alert("Updated!");loadLinks()}
+ catch(e){alert(e.message)}
 }
-
 async function deleteLink(code){
-  if(!confirm("Delete this short link?"))return;
-  try{
-    await apiRequest("/api/links/"+encodeURIComponent(code),{
-      method:"DELETE"
-    });
-    await loadLinks();
-  }catch(error){alert(error.message);}
+ if(!confirm("Delete this link?"))return;
+ try{await callApi("/api/links/"+encodeURIComponent(code),{method:"DELETE"});loadLinks()}
+ catch(e){alert(e.message)}
 }
+async function loadStats(){
+ try{
+  const items=await callApi("/api/links");
+  document.getElementById("totalLinks").textContent=items.length;
+  document.getElementById("totalClicks").textContent=items.reduce((s,x)=>s+Number(x.clicks||0),0);
+ }catch(e){document.getElementById("totalLinks").textContent="—";document.getElementById("totalClicks").textContent="—"}
+}
+if(apiBase&&adminToken)loadLinks();
 </script>
 </body>
 </html>
