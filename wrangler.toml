@@ -1,9 +1,12 @@
-
 name = "private-shortener"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 
+[assets]
+directory = "./"
+binding = "ASSETS"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "link-ai-db"
-database_id = "7d059919-07ed-4945-8729-806be39b879c"
+database_id = "7d059919-07ed-4945-8729-806be39b8795"
