@@ -1,4 +1,5 @@
-const RESERVED = new Set(["api", "favicon.ico", "index.html", "worker.js", "wrangler.toml", "schema.sql"]);
+
+const RESERVED = new Set(["api", "favicon.ico"]);
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -124,11 +125,6 @@ export default {
 
       if (request.method !== "GET" && request.method !== "HEAD") {
         return new Response("Method not allowed", { status: 405 });
-      }
-
-      // Root page ya index.html: admin panel dikhao
-      if (url.pathname === "/" || url.pathname === "/index.html") {
-        return await env.ASSETS.fetch(request);
       }
 
       const code = decodeURIComponent(url.pathname.slice(1));
