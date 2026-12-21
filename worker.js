@@ -146,7 +146,7 @@ export default {
         ).bind(code).run().catch(() => {})
       );
 
-      return Response.redirect(link.destination, 302);
+      return response.redirect(link.destination, 302);
     } catch {
       return new Response("Service temporarily unavailable", { status: 503 });
     }
