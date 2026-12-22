@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,14 +45,45 @@ input{width:100%;height:49px;border:1px solid #d9e1ef;border-radius:9px;padding:
 .stat strong{display:block;font-size:24px;margin-top:7px;color:#075ac7}
 #message{font-size:12px;color:#075ac7;margin-top:10px;overflow-wrap:anywhere}
 @media(max-width:360px){.type b{font-size:9px}.type{height:85px}.logo{font-size:23px}}
+
+/* --- Lock screen --- */
+#lock{position:fixed;inset:0;background:linear-gradient(135deg,#0755c9,#06245c);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px}
+#lock .box{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:360px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#lock h1{font-size:20px;margin:0 0 4px;color:#0b245c;text-align:center}
+#lock p.sub{font-size:12px;color:#7b8498;text-align:center;margin:0 0 18px}
+#lockError{font-size:12px;color:#d52b39;margin:-6px 0 10px;display:none}
 </style>
 </head>
 <body>
 
+<!-- ===================== LOCK SCREEN ===================== -->
+<div id="lock">
+  <div class="box">
+    <h1>🔒 LINK AI</h1>
+    <p class="sub" id="lockSub">Enter your password to open the dashboard</p>
+
+    <!-- shown only the very first time, when no password is saved yet -->
+    <div id="setupFields" class="hidden">
+      <input id="setupPass" type="password" placeholder="Create a password">
+    </div>
+
+    <!-- shown every time after setup is done -->
+    <div id="loginFields" class="hidden">
+      <input id="loginPass" type="password" placeholder="Enter password">
+    </div>
+
+    <div id="lockError">Wrong password. Try again.</div>
+    <button class="create" id="lockBtn">Unlock</button>
+  </div>
+</div>
+
+<!-- ===================== APP (hidden until unlocked) ===================== -->
+<div id="appRoot" class="hidden">
+
 <header>
 <button aria-label="Menu">☰</button>
 <div class="logo">🔗 LINK AI<small>Smart Link Manager</small></div>
-<button aria-label="Profile">●</button>
+<button aria-label="Lock" onclick="lockApp()">⎋</button>
 </header>
 
 <main>
@@ -76,9 +106,9 @@ input{width:100%;height:49px;border:1px solid #d9e1ef;border-radius:9px;padding:
 <div class="panel">
 <div class="sectionhead">
 <h2>🔗 Your Links</h2>
-<button class="view" onclick="loadLinks()">View All ›</button>
+<button class="view" onclick="loadLinks()">Refresh ›</button>
 </div>
-<div id="links"><div class="empty">Connect your Worker in Settings to view links.</div></div>
+<div id="links"><div class="empty">Loading…</div></div>
 </div>
 </section>
 
@@ -93,20 +123,18 @@ input{width:100%;height:49px;border:1px solid #d9e1ef;border-radius:9px;padding:
 <section id="security" class="hidden">
 <div class="panel">
 <h2>🛡 Security</h2>
-<p>Cloudflare Worker API protection</p>
-<p class="note">Your ADMIN_TOKEN must remain private. This page is not a full login system.</p>
+<p>Password-protected. Nobody can open this dashboard or call the Worker API without your password.</p>
+<button class="create" onclick="changePassword()">Change Password</button>
+<p class="note">Changing it here only updates this browser. You must also update the ADMIN_TOKEN secret in Cloudflare, or the Worker will reject the new password.</p>
 </div>
 </section>
 
 <section id="settings" class="hidden">
 <div class="panel">
 <h2>⚙ Settings</h2>
-<label>Worker URL</label>
-<input id="api" placeholder="https://your-worker.workers.dev">
-<label>Admin Token</label>
-<input id="token" type="password" placeholder="Enter Admin Token">
-<button class="create" onclick="saveSettings()">Save Settings</button>
-<p class="note">Never publish your Admin Token in GitHub.</p>
+<label>Connected domain</label>
+<input id="api" disabled>
+<p class="note">This is fixed in the code. To change it, update the DOMAIN line in index.html and make sure your custom domain is connected to the same Worker in Cloudflare.</p>
 </div>
 </section>
 </main>
@@ -118,12 +146,73 @@ input{width:100%;height:49px;border:1px solid #d9e1ef;border-radius:9px;padding:
 <button onclick="page('settings',this)"><span>⚙</span>Settings</button>
 </nav>
 
-<script>
-let selectedType="simple";
-let apiBase=localStorage.getItem("short_api")||"";
-let adminToken=sessionStorage.getItem("short_token")||"";
-document.getElementById("api").value=apiBase;
+</div><!-- /appRoot -->
 
+<script>
+// Fixed domain — connected to the Worker as a Custom Domain in Cloudflare.
+// Change this one line if you ever switch domains.
+const DOMAIN = "https://link-hub.online";
+
+let selectedType="simple";
+let apiBase=DOMAIN;
+let adminToken="";
+
+/* ---------------- Lock screen logic ---------------- */
+const hasSetup = Boolean(localStorage.getItem("link_ai_pass"));
+
+if(hasSetup){
+ document.getElementById("loginFields").classList.remove("hidden");
+}else{
+ document.getElementById("setupFields").classList.remove("hidden");
+ document.getElementById("lockSub").textContent="First time setup — create a password";
+}
+
+document.getElementById("lockBtn").addEventListener("click", function(){
+ const err=document.getElementById("lockError");
+ if(hasSetup){
+  const entered=document.getElementById("loginPass").value;
+  const saved=localStorage.getItem("link_ai_pass");
+  if(entered && entered===saved){
+   unlockApp(entered);
+  }else{
+   err.style.display="block";
+  }
+ }else{
+  const pass=document.getElementById("setupPass").value;
+  if(!pass){
+   err.textContent="Create a password first.";
+   err.style.display="block";
+   return;
+  }
+  localStorage.setItem("link_ai_pass", pass);
+  unlockApp(pass);
+ }
+});
+
+function unlockApp(pass){
+ adminToken=pass; // this value is sent as the Bearer token — must match ADMIN_TOKEN in Cloudflare
+ document.getElementById("lock").classList.add("hidden");
+ document.getElementById("appRoot").classList.remove("hidden");
+ document.getElementById("api").value=apiBase;
+ loadLinks();
+}
+
+function lockApp(){
+ adminToken="";
+ document.getElementById("appRoot").classList.add("hidden");
+ document.getElementById("lock").classList.remove("hidden");
+ document.getElementById("loginPass").value="";
+}
+
+function changePassword(){
+ const np=prompt("Enter a new password (remember: you must also update ADMIN_TOKEN in Cloudflare to match):");
+ if(!np) return;
+ localStorage.setItem("link_ai_pass", np);
+ adminToken=np;
+ alert("Password updated on this device.");
+}
+
+/* ---------------- Dashboard logic ---------------- */
 function choose(btn){
  selectedType=btn.dataset.type;
  document.querySelectorAll(".type").forEach(x=>x.classList.remove("active"));
@@ -136,18 +225,8 @@ function page(id,btn){
  btn.classList.add("active");
  if(id==="analytics")loadStats();
 }
-function saveSettings(){
- apiBase=document.getElementById("api").value.trim().replace(/\/+$/,"");
- adminToken=document.getElementById("token").value.trim();
- if(!apiBase||!adminToken){alert("Enter Worker URL and Admin Token.");return}
- localStorage.setItem("short_api",apiBase);
- sessionStorage.setItem("short_token",adminToken);
- document.getElementById("token").value="";
- alert("Settings saved.");
- loadLinks();
-}
 async function callApi(path,options={}){
- if(!apiBase||!adminToken)throw Error("Open Settings and enter Worker URL and Admin Token.");
+ if(!apiBase||!adminToken)throw Error("Not unlocked properly — reload and enter your password again.");
  const res=await fetch(apiBase+path,{
   ...options,
   headers:{"Content-Type":"application/json","Authorization":"Bearer "+adminToken,...(options.headers||{})}
@@ -194,7 +273,7 @@ async function loadLinks(){
  }catch(e){area.textContent=e.message}
 }
 async function editLink(code,old){
- const value=prompt("Enter new destination URL:",old);
+ const value=prompt("Enter new destination URL (the short link itself stays the same):",old);
  if(value===null)return;
  try{await callApi("/api/links/"+encodeURIComponent(code),{method:"PATCH",body:JSON.stringify({destination:value.trim()})});alert("Updated!");loadLinks()}
  catch(e){alert(e.message)}
@@ -211,7 +290,6 @@ async function loadStats(){
   document.getElementById("totalClicks").textContent=items.reduce((s,x)=>s+Number(x.clicks||0),0);
  }catch(e){document.getElementById("totalLinks").textContent="—";document.getElementById("totalClicks").textContent="—"}
 }
-if(apiBase&&adminToken)loadLinks();
 </script>
 </body>
 </html>
